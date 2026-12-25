@@ -161,6 +161,7 @@ func _build_world() -> void:
 
     # Automatically generated industrial detail meshes (no external modeling tools).
     _build_procedural_details(steel, concrete, dark, yellow, red, white)
+    _build_site_support_complex(steel, concrete, dark, yellow, red, white, screen)
 
     # Perimeter lamps and status beacon.
     for i in range(10):
@@ -236,7 +237,8 @@ func _pipe_between(parent: Node3D, node_name: String, start: Vector3, finish: Ve
     var direction := finish - start
     var length := direction.length()
     var pipe := _cylinder(parent, node_name, (start + finish) * 0.5, radius, length, material)
-    pipe.transform = Transform3D(Basis(Vector3.UP, direction.normalized()), (start + finish) * 0.5)
+    # FIX: Basis(Vector3, Vector3) does not exist; use Quaternion(from, to) for shortest-arc rotation.
+    pipe.transform = Transform3D(Basis(Quaternion(Vector3.UP, direction.normalized())), (start + finish) * 0.5)
     return pipe
 
 func _build_procedural_details(steel: Material, concrete: Material, dark: Material, yellow: Material, red: Material, white: Material) -> void:
@@ -324,51 +326,62 @@ func _build_procedural_details(steel: Material, concrete: Material, dark: Materi
         for insulator in range(3):
             _cylinder(self, "TransformerInsulator_%d_%d" % [i, insulator], Vector3(x - 0.8 + insulator * 0.8, 3.65, 4.0), 0.16, 0.75, white)
 
-func _add_interactive_monitor(pos: Vector3, station: String, title: String, description: String, screen_material: Material) -> void:
-    var monitor := Node3D.new()
-    monitor.name = "InteractiveMonitor_" + station
-    monitor.position = pos
-    add_child(monitor)
-    var bezel := _box(monitor, "MonitorBezel", Vector3.ZERO, Vector3(1.48,1.02,0.18), _mat(Color(0.025,0.035,0.04),0.55,0.25))
-    var display := _box(monitor, "Display", Vector3(0,0,-0.105), Vector3(1.32,0.84,0.025), screen_material)
-    var stand := _box(monitor, "MonitorStand", Vector3(0,-0.62,0.04), Vector3(0.18,0.28,0.18), steel)
-    var screen_script = load("res://scripts/InteractiveScreen.gd")
-    var area := Area3D.new()
-    area.set_script(screen_script)
-    area.position = Vector3(0,0,-0.02)
-    area.set("station_id", station)
-    area.set("screen_title", title)
-    area.set("screen_description", description)
-    monitor.add_child(area)
 
-func _add_steam(pos: Vector3) -> void:
-    var particles := GPUParticles3D.new()
-    particles.position = pos
-    particles.amount = 36
-    particles.lifetime = 5.0
-    particles.emitting = true
-    var process := ParticleProcessMaterial.new()
-    process.direction = Vector3(0,1,0)
-    process.initial_velocity_min = 0.35
-    process.initial_velocity_max = 1.1
-    process.gravity = Vector3(0,0.12,0)
-    process.scale_min = 0.25
-    process.scale_max = 0.75
-    process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-    process.emission_sphere_radius = 1.8
-    particles.process_material = process
-    var mesh := SphereMesh.new()
-    mesh.radius = 0.42
-    mesh.height = 0.84
-    var mat := StandardMaterial3D.new()
-    mat.albedo_color = Color(0.82,0.88,0.9,0.16)
-    mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-    mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-    mesh.material = mat
-    particles.draw_pass_1 = mesh
-    add_child(particles)
-    steam_emitters.append(particles)
 
-func _process(delta: float) -> void:
-    for rotor in turbine_rotors:
-        rotor.rotate_y(delta * 4.0)
+func _build_site_support_complex(steel: Material, concrete: Material, dark: Material, yellow: Material, red: Material, white: Material, screen: Material) -> void:
+    # The following site areas are fictional environmental set dressing with
+    # simplified interactive terminals; none represents real plant procedures.
+    var blue := _mat(Color(0.12, 0.28, 0.42), 0.35, 0.4)
+    var green := _mat(Color(0.18, 0.38, 0.28), 0.2, 0.6)
+    var orange := _mat(Color(0.92, 0.34, 0.06), 0.25, 0.42)
+
+    # Standby generation building and ventilation banks.
+    _box(self, "BackupPowerBuilding_Foundation", Vector3(43, 0.25, -14), Vector3(18, 0.5, 13), dark, true)
+    _box(self, "BackupPowerBuilding_Left", Vector3(34.2, 3.0, -14), Vector3(0.35, 5.5, 13), concrete, true)
+    _box(self, "BackupPowerBuilding_Right", Vector3(51.8, 3.0, -14), Vector3(0.35, 5.5, 13), concrete, true)
+    _box(self, "BackupPowerBuilding_Rear", Vector3(43, 3.0, -20.4), Vector3(18, 5.5, 0.35), concrete, true)
+    _box(self, "BackupPowerBuilding_Roof", Vector3(43, 5.9, -14), Vector3(18.5, 0.35, 13.5), dark)
+    for i in range(3):
+        var x := 37.0 + i * 6.0
+        _box(self, "StandbyGeneratorSkid_%d" % i, Vector3(x, 0.8, -12), Vector3(4.2, 0.65, 3.4), steel)
+        _box(self, "StandbyGeneratorBody_%d" % i, Vector3(x, 2.1, -12), Vector3(3.4, 2.1, 2.4), blue)
+        for fin in range(7):
+            _box(self, "GeneratorVent_%d_%d" % [i, fin], Vector3(x - 1.3 + fin * 0.43, 2.1, -10.75), Vector3(0.16, 1.55, 0.08), yellow)
+        _cylinder(self, "GeneratorExhaust_%d" % i, Vector3(x, 4.0, -13.2), 0.22, 2.0, steel)
+    _add_interactive_monitor(Vector3(43, 2.6, -7.25), "services", "BACKUP POWER STATUS", "Fictional standby power equipment overview.", screen)
+
+    # Water treatment and pump house: tanks, filter vessels and pipe bridge.
+    _box(self, "WaterServicesSlab", Vector3(-48, 0.1, -10), Vector3(24, 0.25, 18), dark)
+    _box(self, "WaterPumpHouse", Vector3(-48, 2.2, -16), Vector3(12, 4.2, 7), blue, true)
+    _box(self, "WaterPumpHouseRoof", Vector3(-48, 4.4, -16), Vector3(12.5, 0.3, 7.5), steel)
+    for i in range(4):
+        var x := -56.0 + i * 5.3
+        _cylinder(self, "WaterTreatmentTank_%d" % i, Vector3(x, 2.6, -4), 1.55, 5.0, white)
+        _cylinder(self, "WaterTreatmentTankTop_%d" % i, Vector3(x, 5.15, -4), 1.62, 0.18, steel)
+        _pipe_between(self, "WaterTankHeader_%d" % i, Vector3(x, 4.8, -4), Vector3(x, 5.8, -13), 0.12, blue)
+    for i in range(3):
+        var x := -51.0 + i * 3.0
+        _cylinder(self, "CoolingWaterPump_%d" % i, Vector3(x, 1.1, -15), 0.62, 1.5, steel)
+        _cylinder(self, "CoolingWaterPumpMotor_%d" % i, Vector3(x, 1.1, -16.2), 0.48, 1.1, yellow)
+    _pipe_between(self, "WaterPipeBridge_Main", Vector3(-60, 5.8, -13), Vector3(-36, 5.8, -13), 0.22, blue)
+    _add_interactive_monitor(Vector3(-48, 2.6, -12.25), "services", "WATER SERVICES TERMINAL", "Cooling-water and water-services game overview.", screen)
+
+    # Waste-services building is deliberately non-specific and non-operational.
+    _box(self, "WasteServicesBase", Vector3(53, 0.15, 17), Vector3(18, 0.3, 13), dark, true)
+    _box(self, "WasteServicesBuilding", Vector3(53, 2.4, 17), Vector3(16, 4.5, 11), concrete, true)
+    _box(self, "WasteServicesRoof", Vector3(53, 4.8, 17), Vector3(16.5, 0.3, 11.5), dark)
+    for i in range(5):
+        var x := 47.0 + i * 3.0
+        _box(self, "ShieldedPackageProp_%d" % i, Vector3(x, 1.0, 14), Vector3(1.5, 1.8, 1.5), steel)
+        _box(self, "PackageWarningBand_%d" % i, Vector3(x, 1.25, 13.22), Vector3(1.52, 0.22, 0.04), yellow)
+    _add_interactive_monitor(Vector3(53, 2.4, 22.55), "diagnostics", "WASTE SERVICES INFORMATION", "Non-operational environmental prop information.", screen)
+
+    # Fire and emergency response station.
+    _box(self, "EmergencyStationFloor", Vector3(-48, 0.12, 17), Vector3(18, 0.25, 12), dark, true)
+    _box(self, "EmergencyStationBuilding", Vector3(-48, 2.2, 17), Vector3(16, 4.2, 10), orange, true)
+    _box(self, "EmergencyStationRoof", Vector3(-48, 4.45, 17), Vector3(16.5, 0.3, 10.5), dark)
+    for bay in range(2):
+        _box(self, "ResponseBayDoor_%d" % bay, Vector3(-52 + bay * 8, 1.7, 11.92), Vector3(5.2, 3.2, 0.12), blue)
+        _box(self, "ResponseVehicle_%d" % bay, Vector3(-52 + bay * 8, 0.9, 15), Vector3(3.5, 1.3, 5.0), red)
+        for wheel in range(4):
+            _cylinder(self, "ResponseWheel_%d_%d" % [bay, wheel], Vector3(-53.3 + bay * 8 + (1.0 if wheel % 2 == 0 else -1.0), 0.55, 13.3 + (1.2 if wheel < 2 else
