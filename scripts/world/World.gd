@@ -161,6 +161,7 @@ func _build_world() -> void:
 
     # Automatically generated industrial detail meshes (no external modeling tools).
     _build_procedural_details(steel, concrete, dark, yellow, red, white)
+    _build_site_support_complex(steel, concrete, dark, yellow, red, white, screen)
 
     # Perimeter lamps and status beacon.
     for i in range(10):
@@ -324,6 +325,189 @@ func _build_procedural_details(steel: Material, concrete: Material, dark: Materi
         for insulator in range(3):
             _cylinder(self, "TransformerInsulator_%d_%d" % [i, insulator], Vector3(x - 0.8 + insulator * 0.8, 3.65, 4.0), 0.16, 0.75, white)
 
+
+
+func _build_site_support_complex(steel: Material, concrete: Material, dark: Material, yellow: Material, red: Material, white: Material, screen: Material) -> void:
+    # The following site areas are fictional environmental set dressing with
+    # simplified interactive terminals; none represents real plant procedures.
+    var blue := _mat(Color(0.12, 0.28, 0.42), 0.35, 0.4)
+    var green := _mat(Color(0.18, 0.38, 0.28), 0.2, 0.6)
+    var orange := _mat(Color(0.92, 0.34, 0.06), 0.25, 0.42)
+
+    # Standby generation building and ventilation banks.
+    _box(self, "BackupPowerBuilding_Foundation", Vector3(43, 0.25, -14), Vector3(18, 0.5, 13), dark, true)
+    _box(self, "BackupPowerBuilding_Left", Vector3(34.2, 3.0, -14), Vector3(0.35, 5.5, 13), concrete, true)
+    _box(self, "BackupPowerBuilding_Right", Vector3(51.8, 3.0, -14), Vector3(0.35, 5.5, 13), concrete, true)
+    _box(self, "BackupPowerBuilding_Rear", Vector3(43, 3.0, -20.4), Vector3(18, 5.5, 0.35), concrete, true)
+    _box(self, "BackupPowerBuilding_Roof", Vector3(43, 5.9, -14), Vector3(18.5, 0.35, 13.5), dark)
+    for i in range(3):
+        var x := 37.0 + i * 6.0
+        _box(self, "StandbyGeneratorSkid_%d" % i, Vector3(x, 0.8, -12), Vector3(4.2, 0.65, 3.4), steel)
+        _box(self, "StandbyGeneratorBody_%d" % i, Vector3(x, 2.1, -12), Vector3(3.4, 2.1, 2.4), blue)
+        for fin in range(7):
+            _box(self, "GeneratorVent_%d_%d" % [i, fin], Vector3(x - 1.3 + fin * 0.43, 2.1, -10.75), Vector3(0.16, 1.55, 0.08), yellow)
+        _cylinder(self, "GeneratorExhaust_%d" % i, Vector3(x, 4.0, -13.2), 0.22, 2.0, steel)
+    _add_interactive_monitor(Vector3(43, 2.6, -7.25), "services", "BACKUP POWER STATUS", "Fictional standby power equipment overview.", screen)
+
+    # Water treatment and pump house: tanks, filter vessels and pipe bridge.
+    _box(self, "WaterServicesSlab", Vector3(-48, 0.1, -10), Vector3(24, 0.25, 18), dark)
+    _box(self, "WaterPumpHouse", Vector3(-48, 2.2, -16), Vector3(12, 4.2, 7), blue, true)
+    _box(self, "WaterPumpHouseRoof", Vector3(-48, 4.4, -16), Vector3(12.5, 0.3, 7.5), steel)
+    for i in range(4):
+        var x := -56.0 + i * 5.3
+        _cylinder(self, "WaterTreatmentTank_%d" % i, Vector3(x, 2.6, -4), 1.55, 5.0, white)
+        _cylinder(self, "WaterTreatmentTankTop_%d" % i, Vector3(x, 5.15, -4), 1.62, 0.18, steel)
+        _pipe_between(self, "WaterTankHeader_%d" % i, Vector3(x, 4.8, -4), Vector3(x, 5.8, -13), 0.12, blue)
+    for i in range(3):
+        var x := -51.0 + i * 3.0
+        _cylinder(self, "CoolingWaterPump_%d" % i, Vector3(x, 1.1, -15), 0.62, 1.5, steel)
+        _cylinder(self, "CoolingWaterPumpMotor_%d" % i, Vector3(x, 1.1, -16.2), 0.48, 1.1, yellow)
+    _pipe_between(self, "WaterPipeBridge_Main", Vector3(-60, 5.8, -13), Vector3(-36, 5.8, -13), 0.22, blue)
+    _add_interactive_monitor(Vector3(-48, 2.6, -12.25), "services", "WATER SERVICES TERMINAL", "Cooling-water and water-services game overview.", screen)
+
+    # Waste-services building is deliberately non-specific and non-operational.
+    _box(self, "WasteServicesBase", Vector3(53, 0.15, 17), Vector3(18, 0.3, 13), dark, true)
+    _box(self, "WasteServicesBuilding", Vector3(53, 2.4, 17), Vector3(16, 4.5, 11), concrete, true)
+    _box(self, "WasteServicesRoof", Vector3(53, 4.8, 17), Vector3(16.5, 0.3, 11.5), dark)
+    for i in range(5):
+        var x := 47.0 + i * 3.0
+        _box(self, "ShieldedPackageProp_%d" % i, Vector3(x, 1.0, 14), Vector3(1.5, 1.8, 1.5), steel)
+        _box(self, "PackageWarningBand_%d" % i, Vector3(x, 1.25, 13.22), Vector3(1.52, 0.22, 0.04), yellow)
+    _add_interactive_monitor(Vector3(53, 2.4, 22.55), "diagnostics", "WASTE SERVICES INFORMATION", "Non-operational environmental prop information.", screen)
+
+    # Fire and emergency response station.
+    _box(self, "EmergencyStationFloor", Vector3(-48, 0.12, 17), Vector3(18, 0.25, 12), dark, true)
+    _box(self, "EmergencyStationBuilding", Vector3(-48, 2.2, 17), Vector3(16, 4.2, 10), orange, true)
+    _box(self, "EmergencyStationRoof", Vector3(-48, 4.45, 17), Vector3(16.5, 0.3, 10.5), dark)
+    for bay in range(2):
+        _box(self, "ResponseBayDoor_%d" % bay, Vector3(-52 + bay * 8, 1.7, 11.92), Vector3(5.2, 3.2, 0.12), blue)
+        _box(self, "ResponseVehicle_%d" % bay, Vector3(-52 + bay * 8, 0.9, 15), Vector3(3.5, 1.3, 5.0), red)
+        for wheel in range(4):
+            _cylinder(self, "ResponseWheel_%d_%d" % [bay, wheel], Vector3(-53.3 + bay * 8 + (1.0 if wheel % 2 == 0 else -1.0), 0.55, 13.3 + (1.2 if wheel < 2 else -1.2)), 0.42, 0.25, dark)
+    _cylinder(self, "EmergencyAlarmMast", Vector3(-38, 6.0, 17), 0.12, 11.0, steel)
+    _cylinder(self, "EmergencyAlarmBeacon", Vector3(-38, 11.6, 17), 0.38, 0.55, red)
+    _add_interactive_monitor(Vector3(-48, 2.4, 22.05), "services", "EMERGENCY SERVICES INFO", "Fictional emergency-services site directory.", screen)
+
+    # Security gate, barriers, perimeter fence and observation posts.
+    _box(self, "Gatehouse", Vector3(0, 1.8, 43), Vector3(7, 3.6, 5), blue, true)
+    _box(self, "GatehouseRoof", Vector3(0, 3.7, 43), Vector3(7.5, 0.3, 5.5), dark)
+    for side in [-1, 1]:
+        _cylinder(self, "GateBarrierPost_%d" % side, Vector3(side * 5.0, 1.0, 39), 0.22, 2.0, yellow)
+        var arm := _box(self, "GateBarrierArm_%d" % side, Vector3(side * 5.0 + side * 2.2, 1.8, 39), Vector3(4.6, 0.15, 0.18), red)
+        arm.rotation.y = side * -0.06
+    for i in range(19):
+        var x := -55.0 + i * 6.0
+        _cylinder(self, "PerimeterFencePost_%d" % i, Vector3(x, 1.6, 49), 0.08, 3.2, steel)
+        if i < 18:
+            _pipe_between(self, "PerimeterFenceRail_%d" % i, Vector3(x, 0.7, 49), Vector3(x + 6.0, 0.7, 49), 0.045, steel)
+            _pipe_between(self, "PerimeterFenceTop_%d" % i, Vector3(x, 2.9, 49), Vector3(x + 6.0, 2.9, 49), 0.045, steel)
+    _box(self, "SiteWarningSign", Vector3(0, 3.0, 46.2), Vector3(3.8, 1.5, 0.12), yellow)
+
+    # Workshop, stores, service crane and spare-part racks.
+    _box(self, "WorkshopFloor", Vector3(39, 0.12, 28), Vector3(20, 0.25, 12), dark, true)
+    _box(self, "WorkshopBuilding", Vector3(39, 2.6, 28), Vector3(18, 5.0, 10), green, true)
+    _box(self, "WorkshopRoof", Vector3(39, 5.25, 28), Vector3(18.5, 0.3, 10.5), steel)
+    for rack in range(3):
+        var x := 33.0 + rack * 5.5
+        for shelf in range(3):
+            _box(self, "PartsShelf_%d_%d" % [rack, shelf], Vector3(x, 0.9 + shelf * 1.0, 25), Vector3(4.5, 0.12, 1.1), yellow)
+        for support in [-1, 1]:
+            _box(self, "PartsRackSupport_%d_%d" % [rack, support], Vector3(x + support * 2.1, 2.0, 25), Vector3(0.12, 4.2, 0.12), steel)
+    _pipe_between(self, "WorkshopCraneBeam", Vector3(31, 5.0, 29), Vector3(47, 5.0, 29), 0.16, yellow)
+    _cylinder(self, "WorkshopCraneHoist", Vector3(39, 4.3, 29), 0.25, 1.2, dark)
+    _add_interactive_monitor(Vector3(39, 2.6, 33.05), "maintenance", "WORKSHOP MAINTENANCE TERMINAL", "Open repair orders and service fictional equipment.", screen)
+    _add_interactive_monitor(Vector3(62, 2.6, 28.1), "services", "BUILDING SERVICES TERMINAL", "Fictional HVAC and support-services status.", screen)
+
+    # Electrical switchyard: transformer bays, busbars, gantries and breaker cabinets.
+    for bay in range(4):
+        var x := 35.0 + bay * 6.0
+        _box(self, "SwitchyardBayBase_%d" % bay, Vector3(x, 0.18, -31), Vector3(4.6, 0.35, 8), concrete)
+        for ins in range(3):
+            _cylinder(self, "SwitchyardInsulator_%d_%d" % [bay, ins], Vector3(x - 1.2 + ins * 1.2, 2.1, -31), 0.22, 2.4, white)
+        _box(self, "SwitchyardBreakerCabinet_%d" % bay, Vector3(x, 1.2, -27.8), Vector3(2.8, 2.0, 1.2), blue)
+        _box(self, "SwitchyardCabinetDoor_%d" % bay, Vector3(x, 1.2, -27.15), Vector3(2.5, 1.7, 0.08), steel)
+    for x in [34.0, 43.0, 52.0]:
+        _box(self, "SwitchyardGantryLegA_%.0f" % x, Vector3(x, 5.0, -36), Vector3(0.18, 10, 0.18), steel)
+        _box(self, "SwitchyardGantryLegB_%.0f" % x, Vector3(x, 5.0, -26), Vector3(0.18, 10, 0.18), steel)
+        _box(self, "SwitchyardGantryBeam_%.0f" % x, Vector3(x, 10.0, -31), Vector3(0.18, 0.18, 10), yellow)
+    _add_interactive_monitor(Vector3(43, 2.5, -22.0), "turbine", "SWITCHYARD GRID TERMINAL", "Fictional electrical export and breaker status.", screen)
+
+    # Environmental monitoring huts and weather mast at the site boundary.
+    for i in range(3):
+        var x := -34.0 + i * 34.0
+        _box(self, "MonitoringKiosk_%d" % i, Vector3(x, 1.2, 39), Vector3(2.2, 2.4, 2.0), white)
+        _box(self, "MonitoringKioskWindow_%d" % i, Vector3(x, 1.35, 37.97), Vector3(1.1, 0.8, 0.04), blue)
+    _cylinder(self, "WeatherMast", Vector3(60, 8.0, 36), 0.12, 16.0, steel)
+    for level in range(4):
+        _box(self, "WeatherMastSensor_%d" % level, Vector3(60, 3.0 + level * 3.2, 36), Vector3(1.3, 0.12, 0.12), yellow)
+
+    # Raw-water intake channel, screened headworks and outfall basin.
+    _box(self, "IntakeChannelWater", Vector3(-67, -0.12, -31), Vector3(12, 0.18, 36), blue)
+    _box(self, "IntakeChannelWallA", Vector3(-73.2, 0.8, -31), Vector3(0.35, 1.8, 36), concrete)
+    _box(self, "IntakeChannelWallB", Vector3(-60.8, 0.8, -31), Vector3(0.35, 1.8, 36), concrete)
+    _box(self, "IntakeHeadworks", Vector3(-67, 1.7, -12), Vector3(11, 3.4, 5), steel, true)
+    for bar in range(13):
+        _box(self, "IntakeScreenBar_%d" % bar, Vector3(-72.0 + bar * 0.83, 1.8, -9.35), Vector3(0.07, 2.8, 0.08), dark)
+    _box(self, "OutfallBasinWater", Vector3(66, -0.1, -5), Vector3(12, 0.16, 34), blue)
+    _box(self, "OutfallWallA", Vector3(59.8, 0.7, -5), Vector3(0.35, 1.5, 34), concrete)
+    _box(self, "OutfallWallB", Vector3(72.2, 0.7, -5), Vector3(0.35, 1.5, 34), concrete)
+    _pipe_between(self, "OutfallHeader", Vector3(50, 2.8, 5), Vector3(66, 2.8, 5), 0.42, blue)
+
+    # Firewater storage and pump compound.
+    _box(self, "FirewaterCompoundSlab", Vector3(-67, 0.1, 15), Vector3(14, 0.25, 13), dark, true)
+    for tank in range(2):
+        var tx := -70.5 + tank * 7.0
+        _cylinder(self, "FirewaterTank_%d" % tank, Vector3(tx, 3.2, 14), 2.5, 6.2, red)
+        _cylinder(self, "FirewaterTankRoof_%d" % tank, Vector3(tx, 6.4, 14), 2.55, 0.2, steel)
+    _box(self, "FirewaterPumpShelter", Vector3(-67, 1.5, 23), Vector3(9, 3, 4), blue, true)
+    for pump in range(2):
+        _cylinder(self, "FirewaterPump_%d" % pump, Vector3(-69 + pump * 4, 1.0, 22), 0.55, 1.4, yellow)
+
+    # HVAC plant, chillers, air receivers and service manifolds.
+    _box(self, "HVACYardSlab", Vector3(62, 0.1, 22), Vector3(18, 0.25, 12), dark, true)
+    for chiller in range(3):
+        var cx := 56.0 + chiller * 6.0
+        _box(self, "HVACChiller_%d" % chiller, Vector3(cx, 1.5, 20), Vector3(4.4, 2.8, 4.0), blue)
+        for fan in range(2):
+            _cylinder(self, "HVACFan_%d_%d" % [chiller, fan], Vector3(cx - 0.9 + fan * 1.8, 3.0, 20), 0.62, 0.18, steel)
+    for receiver in range(2):
+        _cylinder(self, "CompressedAirReceiver_%d" % receiver, Vector3(56 + receiver * 5, 2.0, 31), 0.9, 3.8, white)
+        _cylinder(self, "AirReceiverTop_%d" % receiver, Vector3(56 + receiver * 5, 4.0, 31), 0.95, 0.18, yellow)
+
+    # Administration, training, canteen and parking facilities.
+    _box(self, "AdministrationBuilding", Vector3(-27, 2.6, 39), Vector3(20, 5.0, 12), blue, true)
+    _box(self, "AdministrationRoof", Vector3(-27, 5.2, 39), Vector3(20.5, 0.3, 12.5), dark)
+    for window in range(6):
+        _box(self, "AdministrationWindow_%d" % window, Vector3(-35 + window * 3.2, 3.2, 32.92), Vector3(2.0, 1.4, 0.06), white)
+    _box(self, "TrainingCenter", Vector3(26, 2.2, 43), Vector3(14, 4.2, 9), green, true)
+    _box(self, "TrainingCenterRoof", Vector3(26, 4.4, 43), Vector3(14.5, 0.3, 9.5), dark)
+    _box(self, "CanteenBuilding", Vector3(46, 2.0, 43), Vector3(13, 3.8, 8), orange, true)
+    _box(self, "CanteenRoof", Vector3(46, 4.0, 43), Vector3(13.5, 0.3, 8.5), dark)
+    _box(self, "StaffParking", Vector3(-29, 0.02, 54), Vector3(34, 0.12, 10), dark)
+    for slot in range(8):
+        var sx := -44.0 + slot * 4.1
+        _box(self, "ParkingLine_%d" % slot, Vector3(sx, 0.1, 54), Vector3(0.08, 0.025, 8.5), white)
+        if slot % 2 == 0:
+            _box(self, "ParkedServiceVehicle_%d" % slot, Vector3(sx + 1.6, 0.7, 54), Vector3(2.4, 1.2, 4.2), blue)
+
+    # Internal service road spur and rail-side freight platform.
+    _box(self, "FreightPlatform", Vector3(65, 0.15, 42), Vector3(22, 0.3, 7), concrete)
+    for rail in range(2):
+        _pipe_between(self, "FreightRail_%d" % rail, Vector3(54, 0.3, 39 + rail * 5), Vector3(76, 0.3, 39 + rail * 5), 0.09, steel)
+    for sleeper in range(12):
+        _box(self, "RailSleeper_%d" % sleeper, Vector3(54 + sleeper * 2, 0.15, 41), Vector3(0.25, 0.16, 7), dark)
+
+    # Road markings and labeled directory pylons help players navigate.
+    var directory := Label3D.new()
+    directory.name = "SiteDirectoryLabel"
+    directory.text = "NORTHSTAR STATION\nREACTOR ISLAND  •  TURBINE HALL\nWATER SERVICES  •  SWITCHYARD\nWORKSHOPS  •  EMERGENCY SERVICES"
+    directory.position = Vector3(0, 4.5, 35)
+    directory.font_size = 32
+    directory.pixel_size = 0.012
+    directory.modulate = Color(0.85, 0.95, 1.0)
+    add_child(directory)
+
+
 func _add_interactive_monitor(pos: Vector3, station: String, title: String, description: String, screen_material: Material) -> void:
     var monitor := Node3D.new()
     monitor.name = "InteractiveMonitor_" + station
@@ -332,7 +516,7 @@ func _add_interactive_monitor(pos: Vector3, station: String, title: String, desc
     var bezel := _box(monitor, "MonitorBezel", Vector3.ZERO, Vector3(1.48,1.02,0.18), _mat(Color(0.025,0.035,0.04),0.55,0.25))
     var display := _box(monitor, "Display", Vector3(0,0,-0.105), Vector3(1.32,0.84,0.025), screen_material)
     var stand := _box(monitor, "MonitorStand", Vector3(0,-0.62,0.04), Vector3(0.18,0.28,0.18), steel)
-    var screen_script = load("res://scripts/InteractiveScreen.gd")
+    var screen_script = load("res://scripts/ui/InteractiveScreen.gd")
     var area := Area3D.new()
     area.set_script(screen_script)
     area.position = Vector3(0,0,-0.02)
